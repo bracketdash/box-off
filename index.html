@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BoxOff Automator</title>
+    <meta name="description" content="Watch the computer play BoxOff, the solitaire peg puzzle, on a random board, trying to clear all 64 pegs." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>BoxOff Automator</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play BoxOff</h2>
+            <p>BoxOff is a puzzle for one player. You take pegs off the board in matching pairs, and the goal is to clear it completely.</p>
+            <h3>The board</h3>
+            <p>The board is 8 squares by 8, filled with 64 pegs: 16 each of red, green, blue and yellow, mixed up at random.</p>
+            <h3>The rules</h3>
+            <ul>
+              <li>On each move, take away two pegs of the same color.</li>
+              <li>Picture the smallest box (rectangle) with those two pegs at opposite corners. Every other square in that box must already be empty.</li>
+              <li>Two matching pegs side by side can always be taken, since nothing lies between them.</li>
+              <li>The game ends when the board is clear, which is a win, or when no pair can be taken.</li>
+            </ul>
+            <h3>Tips</h3>
+            <ul>
+              <li>Don't grab every pair you see. A careless move can leave a lone peg walled in by other colors.</li>
+              <li>Clearing the edges early opens up long rows and columns, which make big boxes easier to empty.</li>
+              <li>Keep an eye on the color with the most pegs still trapped. It's usually the one that ends the game.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container">
+        <p class="ps-lead">Watch the computer play. A move removes two pegs of one color when the box between them is empty; the aim is to clear the board.</p>
+        <div class="board"></div>
+        <div class="best-score ps-status" aria-live="polite">
+          Best score so far: <span class="so-far">0</span>
+        </div>
+        <label class="speed ps-field ps-field--inline">
+          <span class="ps-field__label">Speed</span>
+          <select>
+            <option value="600">Slow</option>
+            <option value="300" selected>Fast</option>
+            <option value="80">Light Speed</option>
+            <option value="40">Ridiculous Speed</option>
+            <option value="20">Ludicrous Speed</option>
+            <option value="0">Plaid</option>
+          </select>
+        </label>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
