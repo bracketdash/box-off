@@ -16,4 +16,4 @@ It searches depth first: it takes the first pair it can, then the first pair aft
 
 [Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the help window and the light / dark / system switch. Its utils plugin saves the speed and shuffles the pegs for each deal. All of it loads from jsDelivr, so the folder is just the page, `app.js` (the rules, the search and the page's code) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
-Tests: `npm install`, then `npm test`. `tests/rules.test.js` checks which moves are allowed, and that each new board has sixteen pegs of each color, shuffled.
+Tests: `npm install`, then `npm test`. `tests/rules.test.js` checks which moves are allowed, and that each new board has sixteen pegs of each color, shuffled. `tests/page.test.js` checks that `index.html` asks for the newest copy of each file. Run `npm run stamp` after changing one, so nobody's browser mixes the new page with an old file it had saved.

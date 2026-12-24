@@ -3,7 +3,8 @@
   "private": true,
   "description": "Watch the computer play BoxOff, the solitaire peg puzzle, on a random board, trying to clear all 64 pegs.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
   },
   "devDependencies": {
     "playset": "^1.1.2"
