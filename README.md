@@ -4,7 +4,7 @@ BoxOff is a solitaire puzzle: take pegs off an 8 × 8 board two of a color at a 
 
 1. Go here: https://bracketdash.github.io/box-off/
 2. Watch. Each visit deals a new board (16 pegs of each of four colors) and the computer starts taking pairs.
-3. Pick a speed, from Slow to Plaid; it's saved in your browser for next time. The line under the board shows the most pegs cleared so far.
+3. Pick a speed, from Slow to Plaid; it's saved in your browser for next time. The line by the speed shows the most pegs cleared so far.
 
 If it clears all 64 pegs it says so and stops. If it runs out of moves to try, it shows the best board it found and its score.
 

@@ -42,23 +42,27 @@
           <ps-theme-toggle></ps-theme-toggle>
         </div>
       </header>
-      <div class="ps-container">
-        <p class="ps-lead">Watch the computer play. A move removes two pegs of one color when the box between them is empty; the aim is to clear the board.</p>
-        <div class="board"></div>
-        <div class="best-score ps-status" aria-live="polite">
-          Best score so far: <span class="so-far">0</span>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane">
+          <p class="ps-lead">Watch the computer play. A move removes two pegs of one color when the box between them is empty; the aim is to clear the board.</p>
+          <div class="board"></div>
         </div>
-        <label class="speed ps-field ps-field--inline">
-          <span class="ps-field__label">Speed</span>
-          <select>
-            <option value="600">Slow</option>
-            <option value="300" selected>Fast</option>
-            <option value="80">Light Speed</option>
-            <option value="40">Ridiculous Speed</option>
-            <option value="20">Ludicrous Speed</option>
-            <option value="0">Plaid</option>
-          </select>
-        </label>
+        <div class="ps-pane ps-pane--middle">
+          <div class="best-score ps-status" aria-live="polite">
+            Best score so far: <span class="so-far">0</span>
+          </div>
+          <label class="speed ps-field ps-field--inline">
+            <span class="ps-field__label">Speed</span>
+            <select>
+              <option value="600">Slow</option>
+              <option value="300" selected>Fast</option>
+              <option value="80">Light Speed</option>
+              <option value="40">Ridiculous Speed</option>
+              <option value="20">Ludicrous Speed</option>
+              <option value="0">Plaid</option>
+            </select>
+          </label>
+        </div>
       </div>
       <div class="ps-container app-foot">
         <section class="built-with" aria-labelledby="built-with">
