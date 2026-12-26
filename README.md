@@ -28,6 +28,6 @@ Plenty of mixed-up boards can't be cleared, at least one in three at 6 × 6 with
 
 ## Built with
 
-[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the Auto button, the help window and the light / dark / system switch. Its utils plugin saves the game, shuffles the pegs and moves the keyboard around the board. Both load from jsDelivr, and the switch for how fast it plays comes from [Hatchlings](https://github.com/bracketdash/hatchlings). The rest of the folder is the page, `app.js` (the page's code), `boxoff.js` (the rules, new boards and the solver) and `styles.css`. Open `index.html` straight from disk, or see it live.
+[Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the Auto button, the help window and the switches for speed and for light / dark / system. Its utils plugin saves the game, shuffles the pegs and moves the keyboard around the board. Both load from jsDelivr. The rest of the folder is the page, `app.js` (the page's code), `boxoff.js` (the rules, new boards and the solver) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
 Tests: `npm install`, then `npm test`. `tests/boxoff.test.js` checks the pairs against the plain rule on 400 boards, the solver against trying everything on small ones, and that every new board can be cleared. `tests/page.test.js` checks that `index.html` asks for the newest copy of each file. Run `npm run stamp` after changing one, so nobody's browser mixes the new page with an old file it had saved.

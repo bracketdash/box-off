@@ -7,8 +7,7 @@
   const SIZES = { "6x6": [6, 6], "8x8": [8, 8], "8x12": [8, 12] };
   const $ = (id) => document.getElementById(id);
   const boardEl = $("board");
-  const rate = () => window.AnimationSpeed?.rate() ?? 1;
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden;
+  const still = () => Playset.calm() || document.hidden;
 
   /* ---------- the game ---------- */
 
@@ -77,13 +76,12 @@
   let ready = 0; // when the pair has gone, or there's been time to see a new board, and Auto may go on
   const nextBoard = () => { const { board, path: way } = deal(); begin(board, way); ready = performance.now() + 700; };
   const auto = Playset.autoplay($("auto"), {
-    rate,
     step() {
       const left = ready - performance.now();
-      if (left > 0) return left * rate();
+      if (left > 0) return left * Playset.speed.rate();
       if (editing || isOver()) return undefined;
       if (search || !path || !path.length) return search ? 60 : undefined;
-      return best() * rate() + 160;
+      return best() * Playset.speed.rate() + 160;
     },
     again: () => again && !editing && isOver(),
     restart: nextBoard,
@@ -106,10 +104,7 @@
   }
   /** A new one, that Auto carries on with if it's on. */
   function another() {
-    const on = auto.on;
-    auto.stop();
-    nextBoard();
-    if (on) auto.start();
+    auto.renew(nextBoard);
   }
   function begin(board, way = null) {
     stopMoving();
@@ -148,7 +143,7 @@
   function show(a, b, color) {
     stopMoving();
     if (still()) return 0;
-    const { w } = game.now, time = 420 / rate();
+    const { w } = game.now, time = 420 / Playset.speed.rate();
     const add = (cls) => {
       const el = document.createElement("div");
       el.className = cls;
