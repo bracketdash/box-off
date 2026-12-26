@@ -1,62 +1,93 @@
-/* BoxOff Automator: only what's particular to this app.
-   The frame, select and status line come from Playset (playset.css). */
+/* BoxOff Helper: only what's particular to this app.
+   The frame and colors come from Playset (playset.css). */
 
-/* The board sits on a soft tray. */
-.board {
-  align-items: center;
+[hidden] { display: none !important; }
+.ps-turn { margin: 0 0 var(--ps-space-3); }
+
+/* The board sits on a soft tray, and all of it fits in the window with the line below.
+   (Playset scales the page up on big screens, so the height is divided by that.) */
+.tray {
   background: var(--ps-surface-2);
   border-radius: var(--ps-radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  justify-content: center;
-  padding: var(--ps-space-5) 0;
+  margin: 0 auto;
+  max-width: calc((100dvh / var(--ps-zoom) - 184px) * var(--w, 8) / var(--h, 8) + 20px);
+  container-type: inline-size;
+  min-width: 200px;
+  padding: 10px;
+}
+.board { aspect-ratio: var(--w, 8) / var(--h, 8); display: grid; grid-template: repeat(var(--h, 8), minmax(0, 1fr)) / repeat(var(--w, 8), minmax(0, 1fr)); position: relative; }
+
+.square {
+  background: none;
+  border: 0;
+  border-radius: 22%;
+  box-shadow: none;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  opacity: 1;
+  padding: 0;
+  position: relative;
+  transition: none;
   width: 100%;
 }
+.square:hover, .square:active { background: none; transform: none; }
+.square:disabled { background: none; cursor: default; opacity: 1; }
+.square:focus-visible { outline: 3px solid var(--ps-text); outline-offset: -3px; }
 
-.row {
-  align-items: center;
-  display: flex;
-  flex-direction: row;
-  gap: 16px;
-  justify-content: center;
-}
-
-.cell {
-  background: var(--ps-surface-4);
+/* A peg, or the hole it left. */
+.peg {
   border-radius: 50%;
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
-  height: 26px;
-  transition: background-color 120ms ease, transform 120ms ease;
-  width: 26px;
-}
-
-/* An emptied space. */
-.cell.e {
-  background: transparent;
   box-shadow: inset 0 0 0 2px var(--ps-line-strong);
-  transform: scale(0.7);
-}
-
-.cell.r { background: var(--ps-piece-red); }
-.cell.g { background: var(--ps-piece-green); }
-.cell.b { background: var(--ps-piece-blue); }
-.cell.y { background: var(--ps-piece-yellow); }
-
-.best-score {
-  font-variant-numeric: tabular-nums;
-  margin: var(--ps-space-4) 0;
-}
-
-.so-far {
-  color: var(--ps-ink);
+  color: #fff;
+  display: grid;
+  font-size: calc(100cqw / var(--w, 8) * 0.34);
   font-weight: var(--ps-weight-bold);
+  height: 30%;
+  inset: 0;
+  line-height: 1;
+  margin: auto;
+  place-items: center;
+  position: absolute;
+  width: 30%;
 }
+[data-c] > .peg, .peg[data-c] { background: var(--peg); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.16); height: 68%; width: 68%; }
+[data-c="r"] { --peg: var(--ps-piece-red); }
+[data-c="g"] { --peg: var(--ps-piece-green); }
+[data-c="b"] { --peg: var(--ps-piece-blue); }
+[data-c="y"] { --peg: var(--ps-piece-yellow); }
+[data-c="p"] { --peg: var(--ps-piece-purple); }
+[data-c="o"] { --peg: var(--ps-piece-orange); }
+[data-c="y"] .peg, [data-c="o"] .peg { color: #1b1b1b; }
+@media (hover: hover) { .square[data-c]:hover > .peg { filter: brightness(1.1); } }
 
-.speed {
-  margin: 0;
-}
+.square.can > .peg { outline: 3px solid var(--ps-text); outline-offset: 2px; }
+.square.picked > .peg { outline: 4px solid var(--ps-accent); outline-offset: 2px; }
+.square.block > .peg { outline: 3px dashed var(--ps-danger, #c9554c); outline-offset: 2px; }
+.square.here { background: var(--ps-surface-4); box-shadow: inset 0 0 0 3px var(--ps-accent); }
 
-.speed select {
-  min-width: 170px;
+/* The box two pegs mark out: the best pair's, or one with something in the way. */
+.box { border: 3px dashed var(--ps-accent); border-radius: min(26px, 24%); inset: auto; pointer-events: none; position: absolute; }
+.box.no { border-color: var(--ps-danger, #c9554c); }
+.box.gone { background: var(--peg); border: 0; opacity: 0; }
+.ghost { pointer-events: none; position: absolute; z-index: 2; }
+
+#hint { min-height: 2lh; }
+#best { min-width: 178px; }
+#tools { flex-wrap: nowrap; }
+#tools > button { white-space: nowrap; }
+#colors { margin: var(--ps-space-3) 0 var(--ps-space-2); }
+#sizes { margin: 0 0 var(--ps-space-3); }
+#colors button, #sizes button { padding-inline: 4px; white-space: nowrap; }
+.own { margin: var(--ps-space-3) 0 0; text-align: center; }
+
+.inks { display: grid; gap: 7px; grid-template-columns: repeat(4, 1fr); margin: var(--ps-space-3) 0; }
+.inks button { gap: 8px; min-width: 0; padding: 0 6px; }
+.inks i { background: var(--peg); border-radius: 50%; flex: none; height: 18px; width: 18px; }
+.inks .none { grid-column: span 2; }
+.count-row { align-items: center; display: flex; justify-content: space-between; min-height: 48px; padding: 0 12px; }
+
+@media (min-width: 960px) {
+  .ps-container.ps-panes { --ps-pane-1: 640px; }
+  .side { padding-top: 44px; }
 }

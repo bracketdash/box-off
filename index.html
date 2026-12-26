@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BoxOff Automator</title>
-    <meta name="description" content="Watch the computer play BoxOff, the solitaire peg puzzle, on a random board, trying to clear all 64 pegs." />
+    <title>BoxOff Helper</title>
+    <meta name="description" content="Play BoxOff, the solo game of taking pegs off in matching pairs: see the best pair, find out if the board can still be cleared, or watch it play." />
     <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@^1.4/playset.css" />
     <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
-    <link rel="stylesheet" href="styles.css?v=2c16eb38" />
+    <link rel="stylesheet" href="styles.css?v=cfabb377" />
     <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
     <meta name="theme-color" content="#28343f" />
   </head>
@@ -18,25 +18,30 @@
         <a class="ps-home egg" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings" title="All Hatchlings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.8c4.4 0 7.8 6.3 7.8 11.6a7.8 7.8 0 0 1-15.6 0C4.2 8.1 7.6 1.8 12 1.8z" /><path d="M4.4 11.8l3.4 2.7 2.7-3.3 3 3.3 2.7-3.3 3.4 2.6" /></svg>
         </a>
-        <h1>BoxOff Automator</h1>
+        <h1>BoxOff Helper</h1>
         <div class="ps-header__tools">
           <ps-help>
             <h2>How to play BoxOff</h2>
-            <p>BoxOff is a puzzle for one player. You take pegs off the board in matching pairs, and the goal is to clear it completely.</p>
-            <h3>The board</h3>
-            <p>The board is 8 squares by 8, filled with 64 pegs: 16 each of red, green, blue and yellow, mixed up at random.</p>
-            <h3>The rules</h3>
+            <p>Take the pegs off the board in matching pairs until none are left. It's a game for one.</p>
             <ul>
-              <li>On each move, take away two pegs of the same color.</li>
-              <li>Picture the smallest box (rectangle) with those two pegs at opposite corners. Every other square in that box must already be empty.</li>
-              <li>Two matching pegs side by side can always be taken, since nothing lies between them.</li>
-              <li>The game ends when the board is clear, which is a win, or when no pair can be taken.</li>
+              <li>Tap a peg, then another of the same color to take them both.</li>
+              <li>Picture the box with those two pegs at its corners. Every other square in it has to be empty.</li>
+              <li>In a row or a column the box is just the line between them, so two of a color side by side can always go.</li>
+              <li>The board is clear, or no pair can go: either way it's over.</li>
+            </ul>
+            <h3>Using this page</h3>
+            <ul>
+              <li>Pick up a peg and the ones it can go with are ringed. If something is in the way, the page shows you the box and what's in it.</li>
+              <li>The dashed box and the blue button show the best pair. <b>Auto</b> keeps taking pairs until it's done.</li>
+              <li>The line under the board says whether it can still be cleared, or that you need to Undo. Every new board here can be.</li>
+              <li>Playing on a real board? <b>Enter your own</b> takes it: tap the colors in the order they lie, or tap a square to go to it.</li>
+              <li>If some colors look alike to you, turn on <b>Letters on the colors</b>.</li>
             </ul>
             <h3>Tips</h3>
             <ul>
-              <li>Don't grab every pair you see. A careless move can leave a lone peg walled in by other colors.</li>
-              <li>Clearing the edges early opens up long rows and columns, which make big boxes easier to empty.</li>
-              <li>Keep an eye on the color with the most pegs still trapped. It's usually the one that ends the game.</li>
+              <li>Don't grab every pair you see. When a color is down to two pegs, those two have to go together.</li>
+              <li>Taking the pegs from one side first opens long rows and columns, and big boxes with them.</li>
+              <li>Two colors at opposite corners of the same little square block each other. Take one of them off with something else.</li>
             </ul>
           </ps-help>
           <ps-theme-toggle></ps-theme-toggle>
@@ -44,24 +49,63 @@
       </header>
       <div class="ps-container ps-panes">
         <div class="ps-pane">
-          <p class="ps-lead">Watch the computer play. A move removes two pegs of one color when the box between them is empty; the aim is to clear the board.</p>
-          <div class="board"></div>
+          <p class="ps-turn" id="status" aria-live="polite"></p>
+          <div class="tray"><div class="board" id="board" role="group" aria-label="The board"></div></div>
+          <p class="ps-hint ps-hint--board" id="hint"></p>
         </div>
-        <div class="ps-pane">
-          <div class="best-score ps-status" aria-live="polite">
-            Best score so far: <span class="so-far">0</span>
+        <div class="ps-pane side">
+          <div id="playing">
+            <div class="ps-row" id="doing">
+              <button type="button" class="ps-btn--primary" id="best"></button>
+              <button type="button" id="auto" title="Keep taking the best pair"></button>
+            </div>
+            <div class="ps-row" id="tools">
+              <button type="button" id="undo">Undo</button>
+              <button type="button" id="restart">Start over</button>
+              <button type="button" id="new">New board</button>
+            </div>
+            <div class="ps-segmented ps-segmented--block" id="colors" role="radiogroup" aria-label="How many colors">
+              <button type="button" role="radio" data-colors="3">3 colors</button>
+              <button type="button" role="radio" data-colors="4">4 colors</button>
+              <button type="button" role="radio" data-colors="5">5 colors</button>
+            </div>
+            <div class="ps-segmented ps-segmented--block" id="sizes" role="radiogroup" aria-label="Size of the board">
+              <button type="button" role="radio" data-size="6x6" aria-label="6 by 6">6 × 6</button>
+              <button type="button" role="radio" data-size="8x8" aria-label="8 by 8">8 × 8</button>
+              <button type="button" role="radio" data-size="8x12" aria-label="8 by 12">8 × 12</button>
+            </div>
+            <div class="ps-options">
+              <label>Letters on the colors <span class="ps-switch"><input type="checkbox" id="letters" /></span></label>
+              <label>Start another once it's clear <span class="ps-switch"><input type="checkbox" id="again" /></span></label>
+            </div>
+            <p class="own"><button type="button" class="ps-btn--link" id="enter">Enter your own</button></p>
           </div>
-          <label class="speed ps-field ps-field--inline">
-            <span class="ps-field__label">Speed</span>
-            <select>
-              <option value="600">Slow</option>
-              <option value="300" selected>Fast</option>
-              <option value="80">Light Speed</option>
-              <option value="40">Ridiculous Speed</option>
-              <option value="20">Ludicrous Speed</option>
-              <option value="0">Plaid</option>
-            </select>
-          </label>
+          <div id="entry" hidden>
+            <div class="inks" id="inks" role="group" aria-label="What's on the marked square"></div>
+            <div class="ps-options">
+              <div class="count-row">
+                <span id="wide-label">Squares across</span>
+                <div class="ps-stepper" role="group" aria-labelledby="wide-label">
+                  <button type="button" data-grow="w" data-by="-1" aria-label="Fewer across">−</button>
+                  <output id="wide"></output>
+                  <button type="button" data-grow="w" data-by="1" aria-label="More across">+</button>
+                </div>
+              </div>
+              <div class="count-row">
+                <span id="high-label">Squares down</span>
+                <div class="ps-stepper" role="group" aria-labelledby="high-label">
+                  <button type="button" data-grow="h" data-by="-1" aria-label="Fewer down">−</button>
+                  <output id="high"></output>
+                  <button type="button" data-grow="h" data-by="1" aria-label="More down">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="ps-row">
+              <button type="button" class="ps-btn--primary" id="entry-done">Done</button>
+              <button type="button" id="entry-back">Back one</button>
+              <button type="button" id="entry-cancel">Cancel</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="ps-container app-foot">
@@ -70,7 +114,7 @@
           <div class="plugs">
             <a class="plug" href="https://bracketdash.github.io/playset/">
               <img src="https://bracketdash.github.io/hatchlings/images/playset.svg" alt="" width="56" height="56" loading="lazy" />
-              <span><b>Playset</b> The UI kit this automator wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
+              <span><b>Playset</b> The UI kit this game wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
             </a>
           </div>
         </section>
@@ -79,8 +123,10 @@
         </footer>
       </div>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
-    <script src="app.js?v=f7f3cccc"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.4/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.4/plugins/utils/playset-utils.js"></script>
+    <script src="https://bracketdash.github.io/hatchlings/speed.js"></script>
+    <script src="boxoff.js?v=244967d4"></script>
+    <script src="app.js?v=a654a9b9"></script>
   </body>
 </html>

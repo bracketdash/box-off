@@ -1,12 +1,12 @@
 {
   "name": "box-off",
   "private": true,
-  "description": "Watch the computer play BoxOff, the solitaire peg puzzle, on a random board, trying to clear all 64 pegs.",
+  "description": "Play BoxOff, the solo game of taking pegs off in matching pairs: see the best pair, find out if the board can still be cleared, or watch it play.",
   "scripts": {
     "test": "node --test",
     "stamp": "node tools/stamp.js"
   },
   "devDependencies": {
-    "playset": "^1.1.2"
+    "playset": "^1.3.0"
   }
 }
